@@ -1,0 +1,52 @@
+{
+  "mcpServers": {
+    "basic-memory": {
+      "type": "http",
+      "url": "http://127.0.0.1:8000/mcp",
+      "description": "Read and manage the user's Basic Memory notes vault.",
+      "exposure": "codemode"
+    },
+    "clickhouse-cloud": {
+      "type": "http",
+      "url": "https://mcp.clickhouse.cloud/mcp",
+      "description": "Read-only ClickHouse Cloud queries, schemas, services, backups, ClickPipes, and billing.",
+      "exposure": "codemode"
+    },
+    "clickstack": {
+      "type": "http",
+      "url": "https://mcp.clickhouse.cloud/clickstack",
+      "headers": {
+        "x-service-id": "888da183-8c61-4971-bae8-63969590ac69"
+      },
+      "description": "Explore ClickStack logs, traces, metrics, and dashboards for data-sbx.",
+      "exposure": "codemode"
+    },
+    "slack": {
+      "type": "http",
+      "url": "https://mcp.slack.com/mcp",
+      "oauth": {
+        "clientId": "1601185624273.8899143856786",
+        "callbackUrl": "http://localhost:3118/callback"
+      },
+      "description": "Search and read Slack; mutation tools are unavailable.",
+      "exposure": "codemode",
+      "toolExposure": {
+        "*": "hidden",
+        "slack_get_reactions": "codemode",
+        "slack_list_channel_members": "codemode",
+        "slack_list_user_channels": "codemode",
+        "slack_read_canvas": "codemode",
+        "slack_read_channel": "codemode",
+        "slack_read_file": "codemode",
+        "slack_read_list": "codemode",
+        "slack_read_thread": "codemode",
+        "slack_read_user_profile": "codemode",
+        "slack_search_channels": "codemode",
+        "slack_search_emojis": "codemode",
+        "slack_search_public": "codemode",
+        "slack_search_public_and_private": "codemode",
+        "slack_search_users": "codemode"
+      }
+    }
+  }
+}

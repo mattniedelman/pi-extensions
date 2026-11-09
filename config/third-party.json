@@ -1,0 +1,71 @@
+{
+  "$schema": "./third-party.schema.json",
+  "packages": [
+    {
+      "name": "pi-web-access",
+      "source": "npm:pi-web-access@0.42.0",
+      "purpose": "Web search and content access",
+      "localChanges": []
+    },
+    {
+      "name": "pi-zentui",
+      "source": "npm:pi-zentui@0.32.0",
+      "purpose": "Terminal UI extensions",
+      "localChanges": []
+    },
+    {
+      "name": "ponytail",
+      "source": "npm:@dietrichgebert/ponytail@5.3.3",
+      "purpose": "Minimal-change coding guidance",
+      "localChanges": []
+    },
+    {
+      "name": "pi-provider-litellm",
+      "source": "npm:pi-provider-litellm@4.4.1",
+      "purpose": "LiteLLM provider integration",
+      "localChanges": []
+    },
+    {
+      "name": "pi-vigilant",
+      "source": "npm:pi-vigilant@0.9.0",
+      "purpose": "Specification and feedback memory",
+      "localChanges": []
+    },
+    {
+      "name": "pi-subagents",
+      "source": "npm:pi-subagents@0.81.0",
+      "purpose": "Subagent orchestration",
+      "localChanges": []
+    },
+    {
+      "name": "pi-blackhole",
+      "source": "npm:pi-blackhole@0.5.17",
+      "purpose": "Session export and retention tooling",
+      "localChanges": []
+    },
+    {
+      "name": "pi-warden",
+      "source": "npm:pi-warden@2.6.1",
+      "purpose": "Main-session action protection",
+      "localChanges": []
+    },
+    {
+      "name": "pi-advisor-flow",
+      "source": "npm:pi-advisor-flow@0.14.4",
+      "purpose": "Advisor workflow for the main session and subagents",
+      "localChanges": []
+    },
+    {
+      "name": "elephant-goldfish-model",
+      "source": "git:github.com/google/elephant-goldfish-model",
+      "revision": "b7d9e2706fb96314a0a3123684f53cedd97e7d79",
+      "purpose": "Full EGM workflow except the replaced brainstorm skill",
+      "license": "Apache-2.0",
+      "localChanges": [
+        "Upstream egm-brainstorm is excluded from Pi resource loading.",
+        "The personal egm-brainstorm skill is provided by this repository.",
+        "Downstream EGM skills are exposed through explicit Pi resource paths."
+      ]
+    }
+  ]
+}

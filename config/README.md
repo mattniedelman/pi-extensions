@@ -1,0 +1,10 @@
+# Pi configuration source
+
+This directory contains durable, credential-free Pi configuration. It is deployed into `~/.pi/agent` by the mise dotfiles repository.
+
+- `settings.json` is the effective personal Pi settings baseline, including exact third-party package pins and the EGM overlay.
+- `mcp.json` contains server declarations and tool exposure policy only. OAuth state and credentials remain in `~/.pi/agent/mcp-auth.json`.
+- `third-party.json` is the machine-readable dependency inventory.
+- `third-party.md` records update and modification policy.
+
+Do not edit the deployed files directly. Change this repository, review the diff, run the checks, then apply the mise deployment and reload Pi.

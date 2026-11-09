@@ -13,7 +13,15 @@
   "pi": {
     "extensions": [
       "packages/*/index.ts"
-    ]
+    ],
+    "skills": [
+      "skills/egm-brainstorm/SKILL.md"
+    ],
+    "subagents": {
+      "agents": [
+        "agents"
+      ]
+    }
   },
   "peerDependencies": {
     "@earendil-works/pi-ai": "*",
@@ -22,7 +30,8 @@
     "typebox": "*"
   },
   "scripts": {
-    "test": "node packages/bedrock-sso/inject.mjs && node packages/cache-status/stats.mjs && node packages/beads-reminder/detect.mjs && uv run --project packages/rlm/python --locked python packages/rlm/python/check.py && node packages/rlm/check.mjs && node packages/rlm/bridge-check.mjs && python3 packages/rlm/integration.py"
+    "test": "node packages/bedrock-sso/inject.mjs && node packages/cache-status/stats.mjs && node packages/beads-reminder/detect.mjs && uv run --project packages/rlm/python --locked python packages/rlm/python/check.py && node packages/rlm/check.mjs && node packages/rlm/bridge-check.mjs && python3 packages/rlm/integration.py",
+    "check:config": "node config/check-config.mjs"
   },
   "engines": {
     "node": ">=22"
