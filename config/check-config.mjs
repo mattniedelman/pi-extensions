@@ -4,7 +4,22 @@ import { join, resolve } from "node:path";
 const root = resolve(new URL("..", import.meta.url).pathname);
 const settings = JSON.parse(await readFile(join(root, "config/settings.json"), "utf8"));
 const mcp = JSON.parse(await readFile(join(root, "config/mcp.json"), "utf8"));
+const litellm = JSON.parse(await readFile(join(root, "config/litellm.json"), "utf8"));
 const agents = await readdir(join(root, "agents"));
+
+if (settings.skills) throw new Error("top-level deployed skill paths must not be configured");
+if (JSON.stringify(settings).includes("/home/") || JSON.stringify(settings).includes("/Users/")) {
+  throw new Error("machine-specific absolute path found in settings");
+}
+if (settings.litellm?.providers?.litellm?.baseUrl !== undefined) {
+  throw new Error("LiteLLM gateway must be sourced by the local environment extension");
+}
+if (litellm.gatewayRoot !== "https://tools.dev.imprivata.cloud/litellm-poc") {
+  throw new Error("unexpected LiteLLM gateway root");
+}
+if (litellm.removePromptCacheKey !== true || litellm.hoistToolResultImages !== true) {
+  throw new Error("LiteLLM compatibility options must remain enabled");
+}
 
 const sources = settings.packages ?? [];
 if (!sources.some((entry) => typeof entry === "object" && entry.source === "~/.local/share/pi-extensions/pi-config-v1")) {
@@ -52,7 +67,25 @@ if (agents.length !== expectedAgents.length || expectedAgents.some((name) => !ag
   throw new Error(`expected ${expectedAgents.length} versioned agent roles (${expectedAgents.join(", ")}), found ${agents.length}`);
 }
 
-const serialized = JSON.stringify({ settings, mcp });
+const localExtension = join(root, "extensions/litellm-bedrock-compat.ts");
+const localEnvironmentExtension = join(root, "extensions/litellm-env.ts");
+const localSubagentExtension = join(root, "extensions/litellm-only.ts");
+await readFile(localExtension, "utf8");
+await readFile(localEnvironmentExtension, "utf8");
+await readFile(localSubagentExtension, "utf8");
+if (!localPackage.extensions?.includes("extensions/litellm-bedrock-compat.ts")) {
+  throw new Error("LiteLLM compatibility extension is not loaded from the local package");
+}
+const subagentExtensions = settings.subagents?.defaultExtensions ?? [];
+for (const extension of [
+  "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-env.ts",
+  "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-bedrock-compat.ts",
+  "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-only.ts",
+]) {
+  if (!subagentExtensions.includes(extension)) throw new Error(`missing subagent extension: ${extension}`);
+}
+
+const serialized = JSON.stringify({ settings, mcp, litellm });
 for (const secret of ["accessToken", "apiKey", "clientSecret", "bearerToken", "sk-"]) {
   if (serialized.includes(secret)) throw new Error(`credential marker found in config: ${secret}`);
 }

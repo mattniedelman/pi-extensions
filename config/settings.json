@@ -15,11 +15,8 @@
     "litellm/us.openai.gpt-5.6-terra"
   ],
   "extensions": [
-    "/home/matt-niedelman/.hindsight/coding-agents/dist/pi.js",
-    "/home/matt-niedelman/.pi/agent/extensions/litellm-bedrock-compat.ts"
-  ],
-  "skills": [
-    "~/.local/share/pi-extensions/pi-config-v1/skills/egm-brainstorm"
+    "~/.hindsight/coding-agents/dist/pi.js",
+    "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-env.ts"
   ],
   "hideThinkingBlock": true,
   "lastChangelogVersion": "1.4.0",
@@ -31,11 +28,6 @@
     "mcp": {
       "enabled": true,
       "exposure": "codemode"
-    },
-    "providers": {
-      "litellm": {
-        "baseUrl": "https://tools.dev.imprivata.cloud/litellm-poc"
-      }
     },
     "skills": {
       "enabled": true
@@ -60,7 +52,8 @@
     {
       "source": "~/.local/share/pi-extensions/pi-config-v1",
       "extensions": [
-        "packages/leader/index.ts"
+        "packages/leader/index.ts",
+        "extensions/litellm-bedrock-compat.ts"
       ],
       "skills": [
         "skills"
@@ -89,8 +82,9 @@
     "defaultExtensions": [
       "builtin:mcp",
       "~/.pi/agent/npm/node_modules/pi-provider-litellm/src/index.ts",
-      "~/.pi/agent/extensions/litellm-bedrock-compat.ts",
-      "~/.pi/agent/extensions/litellm-only.ts",
+      "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-env.ts",
+      "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-bedrock-compat.ts",
+      "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-only.ts",
       "~/.hindsight/coding-agents/dist/pi.js",
       "~/.pi/agent/npm/node_modules/pi-web-access/dist/index.js",
       "~/.local/share/pi-extensions/rlm-kernel-v1/packages/rlm/index.ts",
