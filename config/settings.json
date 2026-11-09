@@ -16,7 +16,6 @@
   ],
   "extensions": [
     "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-env.ts",
-    "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-only.ts",
     "~/.hindsight/coding-agents/dist/pi.js"
   ],
   "hideThinkingBlock": true,
@@ -82,7 +81,6 @@
     "defaultExtensions": [
       "builtin:mcp",
       "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-env.ts",
-      "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-only.ts",
       "~/.pi/agent/npm/node_modules/pi-provider-litellm/src/index.ts",
       "~/.hindsight/coding-agents/dist/pi.js",
       "~/.pi/agent/npm/node_modules/pi-web-access/dist/index.js",

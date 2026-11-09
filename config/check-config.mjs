@@ -66,26 +66,25 @@ if (agents.length !== expectedAgents.length || expectedAgents.some((name) => !ag
 }
 
 const localEnvironmentExtension = join(root, "extensions/litellm-env.ts");
-const localSubagentExtension = join(root, "extensions/litellm-only.ts");
 await readFile(localEnvironmentExtension, "utf8");
-await readFile(localSubagentExtension, "utf8");
 if (localPackage.extensions?.includes("extensions/litellm-bedrock-compat.ts")) {
   throw new Error("obsolete LiteLLM compatibility extension is still configured");
 }
 const expectedLiteLLMExtensions = [
   "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-env.ts",
-  "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-only.ts",
 ];
 const mainExtensions = settings.extensions ?? [];
-if (mainExtensions.slice(0, 2).join("\n") !== expectedLiteLLMExtensions.join("\n")) {
-  throw new Error("main LiteLLM environment and provider restrictions must load first");
+if (mainExtensions[0] !== expectedLiteLLMExtensions[0]) {
+  throw new Error("main LiteLLM environment must load first");
 }
 const subagentExtensions = settings.subagents?.defaultExtensions ?? [];
-if (subagentExtensions.indexOf(expectedLiteLLMExtensions[0]) > subagentExtensions.indexOf("~/.pi/agent/npm/node_modules/pi-provider-litellm/src/index.ts")) {
+const providerIndex = subagentExtensions.indexOf("~/.pi/agent/npm/node_modules/pi-provider-litellm/src/index.ts");
+if (subagentExtensions.indexOf(expectedLiteLLMExtensions[0]) > providerIndex) {
   throw new Error("subagent LiteLLM environment must load before the provider");
 }
-for (const extension of expectedLiteLLMExtensions) {
-  if (!subagentExtensions.includes(extension)) throw new Error(`missing subagent extension: ${extension}`);
+if (providerIndex < 0) throw new Error("subagent LiteLLM provider is missing");
+if (!subagentExtensions.includes(expectedLiteLLMExtensions[0])) {
+  throw new Error(`missing subagent extension: ${expectedLiteLLMExtensions[0]}`);
 }
 
 const serialized = JSON.stringify({ settings, mcp, litellm });
