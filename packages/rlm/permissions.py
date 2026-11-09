@@ -479,8 +479,6 @@ def live_check(env, cwd, installed, selector, *, replay=False):
     argv = [env["PI_BIN"], "--mode", "rpc", "--no-session", "--tools", "python,read",
             "--provider", provider, "--model", model_id, "--thinking", "off",
             "--extension", str(ROOT / ("permissions-replay-probe.ts" if replay else "permissions-probe.mjs"))]
-    if env.get("PI_RLM_COMPAT_EXTENSION"):
-        argv.extend(["--extension", env["PI_RLM_COMPAT_EXTENSION"]])
     with tempfile.TemporaryFile() as stderr, ReadSensor([allowed, denied]) as sensor:
         proc = subprocess.Popen(argv, cwd=cwd, env={**env, "PI_RLM_POLICY_LOG": str(policy), "PI_RLM_EXPECTED_CELL": CELL},
                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr, start_new_session=True)
@@ -618,13 +616,10 @@ def run(selector):
     if provider != "litellm" or not model_id:
         raise RuntimeError("PI_RLM_TEST_MODEL must select the configured LiteLLM provider/model")
     source = Path(os.environ.get("PI_CODING_AGENT_DIR", str(Path.home() / ".pi/agent")))
-    compatibility = source / "extensions/litellm-bedrock-compat.ts"
     with isolation.isolated_environment(discover_extensions=True) as env:
         agent = Path(env["PI_CODING_AGENT_DIR"])
         env.update({"UV_OFFLINE": "1", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
                     "PI_RLM_PROVIDER_PACKAGE": str(source / "npm/node_modules/pi-provider-litellm")})
-        if compatibility.is_file():
-            env["PI_RLM_COMPAT_EXTENSION"] = str(compatibility)
         with private_models(source, agent), private_litellm_auth(source, agent):
             result = isolation.run_owned_capture([sys.executable, str(ROOT / "e2e.py"), "--case", "permissions", "--_worker", "--model", selector],
                 cwd=agent.parent / "cwd", env=env, timeout=75)

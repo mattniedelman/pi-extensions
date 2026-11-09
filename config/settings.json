@@ -15,8 +15,9 @@
     "litellm/us.openai.gpt-5.6-terra"
   ],
   "extensions": [
-    "~/.hindsight/coding-agents/dist/pi.js",
-    "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-env.ts"
+    "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-env.ts",
+    "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-only.ts",
+    "~/.hindsight/coding-agents/dist/pi.js"
   ],
   "hideThinkingBlock": true,
   "lastChangelogVersion": "1.4.0",
@@ -52,8 +53,7 @@
     {
       "source": "~/.local/share/pi-extensions/pi-config-v1",
       "extensions": [
-        "packages/leader/index.ts",
-        "extensions/litellm-bedrock-compat.ts"
+        "packages/leader/index.ts"
       ],
       "skills": [
         "skills"
@@ -81,10 +81,9 @@
   "subagents": {
     "defaultExtensions": [
       "builtin:mcp",
-      "~/.pi/agent/npm/node_modules/pi-provider-litellm/src/index.ts",
       "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-env.ts",
-      "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-bedrock-compat.ts",
       "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-only.ts",
+      "~/.pi/agent/npm/node_modules/pi-provider-litellm/src/index.ts",
       "~/.hindsight/coding-agents/dist/pi.js",
       "~/.pi/agent/npm/node_modules/pi-web-access/dist/index.js",
       "~/.local/share/pi-extensions/rlm-kernel-v1/packages/rlm/index.ts",

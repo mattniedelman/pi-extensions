@@ -273,8 +273,6 @@ def lifecycle_check(env, cwd, installed, selector, *, replay=False):
             "--model", model, "--thinking", "off", "--extension", str(ROOT / "lifecycle-probe.ts")]
     if replay:
         argv.extend(["--extension", str(ROOT / "lifecycle-replay-probe.ts")])
-    elif env.get("PI_RLM_COMPAT_EXTENSION"):
-        argv.extend(["--extension", env["PI_RLM_COMPAT_EXTENSION"]])
     if env.get("PI_RLM_LIFECYCLE_NEGATIVE"):
         require(replay and env["PI_RLM_LIFECYCLE_NEGATIVE"] == "direct-read")
         return direct_read_control(env, cwd, argv, selector, log)
@@ -437,9 +435,6 @@ def run(selector, *, replay=False, negative=None):
             result = p.isolation.run_owned_capture(command, cwd=agent.parent / "cwd", env=env, timeout=36)
         else:
             env["PI_RLM_PROVIDER_PACKAGE"] = str(source / "npm/node_modules/pi-provider-litellm")
-            compatibility = source / "extensions/litellm-bedrock-compat.ts"
-            if compatibility.is_file():
-                env["PI_RLM_COMPAT_EXTENSION"] = str(compatibility)
             with p.private_models(source, agent), p.private_litellm_auth(source, agent):
                 result = p.isolation.run_owned_capture(command, cwd=agent.parent / "cwd", env=env, timeout=150)
         # Workers use only fixed failures; no raw diagnostics/transcripts leave them.

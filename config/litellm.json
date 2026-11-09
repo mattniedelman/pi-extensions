@@ -1,5 +1,3 @@
 {
-  "gatewayRoot": "https://tools.dev.imprivata.cloud/litellm-poc",
-  "removePromptCacheKey": true,
-  "hoistToolResultImages": true
+  "gatewayRoot": "https://tools.dev.imprivata.cloud/litellm-poc"
 }
