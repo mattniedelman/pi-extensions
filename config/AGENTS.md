@@ -27,11 +27,10 @@ standing authorization to use them when a trigger below fires; do not wait to be
   The Advisor cannot run tools or see nested results: put the evidence in `draft`. Its advice is
   input, not evidence.
 - Dispatch a strong subagent when the work itself needs sustained reasoning over a lot of code:
-  root-cause debugging still stuck after the Advisor, deep read-only analysis, independent review.
-  Use `Explore` for cheap discovery; for deep read-only work run `Explore` with a per-run `model`
-  override (`litellm/us.anthropic.claude-opus-5-5` or `litellm/us.openai.gpt-6.1-sol`). Ralph
-  roles are for the Ralph workflow only. No general writer role exists yet: for large
-  multi-file implementation outside Ralph, propose the dispatch and ask me.
+  root-cause debugging still stuck after the Advisor, deep read-only analysis, independent review,
+  large multi-file implementation. Do discovery and searches yourself. Ralph roles are for the
+  Ralph workflow only, and no general strong role exists outside Ralph yet: propose the dispatch
+  and ask me.
 - Tell me to switch `/model` when the conversation itself is the hard part (design, strategy,
   grilling), since neither the Advisor nor a child holds the thread.
 - Never escalate what reading the code or running a check would settle.

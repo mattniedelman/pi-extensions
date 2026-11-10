@@ -49,7 +49,6 @@ if (settings.packages.some((entry) => typeof entry === "string" && /^npm:(?:@[^/
 if (settings.subagents) throw new Error("obsolete Nicobailon settings remain");
 if (!settings.packages.includes("npm:pi-warden@2.6.1")) throw new Error("pi-warden pin is missing");
 const expectedAgents = [
-  "Explore",
   "ralph-design-review",
   "ralph-explore",
   "ralph-implement",
@@ -85,7 +84,7 @@ for (const name of expectedAgents) {
   const content = await readFile(join(root, "agents", `${name}.md`), "utf8");
   const header = content.split("\n---", 2)[0];
   if (!/^mode: subagent$/m.test(header)) throw new Error(`${name}: subagent mode missing`);
-  const model = name === "Explore" ? "litellm/us.anthropic.claude-haiku-5-5" : "litellm/us.openai.gpt-6.1-sol";
+  const model = "litellm/us.openai.gpt-6.1-sol";
   if (!header.includes(`model: ${model}\n`)) throw new Error(`${name}: exact role model changed`);
   if (!settings.enabledModels.includes(model)) throw new Error(`${name}: role model is not enabled`);
   if (!/^thinking: medium$/m.test(header)) throw new Error(`${name}: thinking level missing`);
