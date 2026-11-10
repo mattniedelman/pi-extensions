@@ -1,8 +1,8 @@
 ---
 name: Explore
 description: Fast codebase exploration agent (read-only, via LiteLLM)
-tools: read, bash, grep, find, ls, advisor
-model: litellm/us.anthropic.claude-haiku-4-5-20251001-v1:0
+tools: read, bash, grep, find, ls
+model: litellm/us.anthropic.claude-haiku-5-5
 systemPromptMode: replace
 defaultContext: fresh
 inheritProjectContext: true

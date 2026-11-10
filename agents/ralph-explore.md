@@ -1,7 +1,7 @@
 ---
 name: ralph-explore
 description: Ralph codebase scout and acceptance-criterion gap analyst
-tools: read, bash, grep, find, ls, codemode, python, hindsight_sync_status, hindsight_diagnose, hindsight_search_knowledge_pages, hindsight_list_knowledge_pages, hindsight_read_knowledge_page, hindsight_reflect, web_enable, web_search, fetch_content, get_search_content, source_check, advisor
+tools: read, bash, grep, find, ls, codemode, python, hindsight_sync_status, hindsight_diagnose, hindsight_search_knowledge_pages, hindsight_list_knowledge_pages, hindsight_read_knowledge_page, hindsight_reflect, web_enable, web_search, fetch_content, get_search_content, source_check, ask_advisor
 systemPromptMode: replace
 defaultContext: fresh
 inheritProjectContext: true

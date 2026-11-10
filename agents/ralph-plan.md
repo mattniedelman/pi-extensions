@@ -1,7 +1,7 @@
 ---
 name: ralph-plan
 description: Ralph TDD task-graph and mechanical-verification planner
-tools: read, bash, grep, find, ls, codemode, python, hindsight_sync_status, hindsight_diagnose, hindsight_search_knowledge_pages, hindsight_list_knowledge_pages, hindsight_read_knowledge_page, hindsight_reflect, web_enable, web_search, fetch_content, get_search_content, source_check, advisor
+tools: read, bash, grep, find, ls, codemode, python, hindsight_sync_status, hindsight_diagnose, hindsight_search_knowledge_pages, hindsight_list_knowledge_pages, hindsight_read_knowledge_page, hindsight_reflect, web_enable, web_search, fetch_content, get_search_content, source_check, ask_advisor
 systemPromptMode: replace
 defaultContext: fresh
 inheritProjectContext: true
@@ -21,7 +21,9 @@ Spawn only when the plan needs heavy independent research.
 **Brief:** Turn the missing/partial criteria into a `bd create --graph` plan:
 tasks plus parent-child deps in one call, each task's `--acceptance` naming the
 criterion it satisfies. Bite-sized tasks (2-5 minutes), TDD discipline (write
-test, verify fail, implement, verify pass), exact file paths and commands. Put a
+test, verify fail, implement, verify pass), exact file paths and commands. Slice
+vertically: each task ends in an observable result through a real entry point,
+and no task depends on a later task to become verifiable. Put a
 verification plan in each task's `--design`: exact command or automated action,
 setup and fixtures, expected observable result and failure signal, the narrow
 implementation-loop check, and broader completion checks. Proceed without
