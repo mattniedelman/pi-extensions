@@ -2,6 +2,7 @@
 
 This directory contains durable, credential-free Pi configuration. It is deployed into `~/.pi/agent` by the mise dotfiles repository.
 
+- `AGENTS.md` is the global Pi agent instruction file, deployed to `~/.pi/agent/AGENTS.md`.
 - `settings.json` is the effective personal Pi settings baseline, including exact third-party package pins and the EGM overlay.
 - `mcp.json` contains server declarations and tool exposure policy only. OAuth state and credentials remain in `~/.pi/agent/mcp-auth.json`.
 - `third-party.json` is the machine-readable dependency inventory.
