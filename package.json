@@ -16,12 +16,7 @@
     ],
     "skills": [
       "skills/egm-brainstorm/SKILL.md"
-    ],
-    "subagents": {
-      "agents": [
-        "agents"
-      ]
-    }
+    ]
   },
   "peerDependencies": {
     "@earendil-works/pi-ai": "*",

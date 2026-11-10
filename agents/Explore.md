@@ -1,16 +1,13 @@
 ---
 name: Explore
 description: Fast codebase exploration agent (read-only, via LiteLLM)
-tools: read, bash, grep, find, ls
+mode: subagent
+tools: read, bash, grep, find, ls, subagent
 model: litellm/us.anthropic.claude-haiku-5-5
-systemPromptMode: replace
-defaultContext: fresh
-inheritProjectContext: true
-inheritGlobalContext: true
-inheritSkills: true
-advertise: true
-allowNestedSubagents: true
-acceptance: { level: none, reason: "Read-only discovery; the parent reviews findings." }
+thinking: medium
+systemPrompt: replace
+maxDepth: 2
+skills: "*"
 ---
 
 # CRITICAL: READ-ONLY MODE - NO FILE MODIFICATIONS

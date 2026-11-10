@@ -167,20 +167,23 @@ repository and read/search it locally rather than walking the contents API.
   provider or enable the Bedrock SSO extension; `us.anthropic.*` IDs are LiteLLM IDs.
 - When I name a model, use exactly that ID. Never substitute a provider, region, or alias. An
   invalid model is a launch failure, not permission to retry on another model. If ambiguous, ask.
-- Children without a `model` in their role file (all Ralph roles) run on `subagents.defaultModel`
-  from settings.json, not the parent's model. Before fan-out, confirm one child's resolved model.
-- Launch with `subagent({ agent, task })` and set `async` explicitly: `true` for independent
-  background work, `false` when you need the result to continue. Use `options.context: "fresh"`
-  for Ralph roles and independent reviewers.
-- Async completions wake you; do not poll. Use `subagent({ action: "status", id })` for a
-  one-shot check, `bg_wait({ id })` only when you need the result this turn, and `steer`,
-  `resume`, `stop` to control runs. Interrupting the parent does not stop detached children;
-  verify termination when cancelling.
-- Writer children: launch from the intended Worktrunk worktree, pass its absolute `cwd` and
-  `worktree: false`, and confirm the child's cwd before edits. Never commit or stash merely to
-  satisfy a clean-tree requirement.
-- Role tool allowlists are enforced. Never bypass a missing capability through codemode, Python,
-  Bash, or another tool; ask before widening access.
+- Pi Open Agents owns delegation. Every role pins an exact LiteLLM model and thinking level;
+  an explicit per-call `model` overrides the role. Confirm the actual resolved model before fan-out.
+- Launch with `subagent({ agent, task, cwd?, model?, output?, session? })`. Calls run in the
+  foreground and return when the child exits. Do not use Nicobailon `async`, `workflow`, `action`,
+  `options`, `worktree`, `bg_wait`, or supervisor APIs with this runner.
+- Use the default `session: "none"` for Ralph roles and independent reviewers. `session: "fork"`
+  copies parent history and is only for work that explicitly needs it. A blocked child must return
+  its blocker; resolve it in the parent before launching a new task.
+- Writer children: prepare the intended Worktrunk worktree first, pass its absolute `cwd`, and
+  confirm the child's cwd before edits. Never commit or stash merely for a clean-tree requirement.
+- The parent must have tools needed by its children active: child tool lists intersect the parent's
+  active set. Child processes load ambient extensions; tool selection is not an OS sandbox.
+  Never bypass a missing capability through codemode, Python, Bash, or another tool.
+- Results normally contain a short outcome and an archive path. Open the archive or commissioned
+  artifact when review evidence matters; do not accept a summary as proof. Version 0.1.32 can
+  misclassify an assistant error if the process exits zero, so check actual child error/verification
+  evidence before advancing a workflow. Cancellation is not rollback; confirm child termination.
 
 ## Permissions
 

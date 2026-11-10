@@ -32,9 +32,9 @@
       "localChanges": []
     },
     {
-      "name": "pi-subagents",
-      "source": "npm:pi-subagents@0.81.0",
-      "purpose": "Subagent orchestration",
+      "name": "pi-open-agents",
+      "source": "npm:pi-open-agents@0.1.32",
+      "purpose": "Named foreground specialist delegation",
       "localChanges": []
     },
     {

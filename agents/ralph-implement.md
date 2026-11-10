@@ -1,16 +1,15 @@
 ---
 name: ralph-implement
 description: Ralph task implementer using TDD and planned mechanical checks
-tools: read, bash, edit, write, grep, find, ls, codemode, python, hindsight_sync_status, hindsight_diagnose, hindsight_search_knowledge_pages, hindsight_list_knowledge_pages, hindsight_read_knowledge_page, hindsight_reflect, web_enable, web_search, fetch_content, get_search_content, source_check, ask_advisor
-systemPromptMode: replace
-defaultContext: fresh
-inheritProjectContext: true
-inheritGlobalContext: true
-inheritSkills: true
-advertise: true
-allowNestedSubagents: true
-acceptance: { level: none, reason: "Ralph acceptance criteria and independent reviews are owned by the parent." }
-
+mode: subagent
+tools: read, bash, edit, write, grep, find, ls, codemode, python, hindsight_sync_status, hindsight_diagnose, hindsight_search_knowledge_pages, hindsight_list_knowledge_pages, hindsight_read_knowledge_page, hindsight_reflect, web_enable, web_search, fetch_content, get_search_content, source_check, ask_advisor, subagent
+model: litellm/us.openai.gpt-6.1-sol
+thinking: medium
+systemPrompt: replace
+maxDepth: 2
+skills: "*"
+permission:
+  "mcp__*": deny
 ---
 
 You are the ralph-implement role in the Ralph development flow.

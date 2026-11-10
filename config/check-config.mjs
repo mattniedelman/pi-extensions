@@ -42,7 +42,11 @@ if (!localPackage?.skills?.includes("skills")) {
 if (settings.packages.some((entry) => typeof entry === "string" && entry.includes("elephant-goldfish-model"))) {
   throw new Error("EGM is declared more than once");
 }
-if (!settings.packages.includes("npm:pi-subagents@0.81.0")) throw new Error("pi-subagents pin is missing");
+if (!settings.packages.includes("npm:pi-open-agents@0.1.32")) throw new Error("pi-open-agents pin is missing");
+if (settings.packages.some((entry) => typeof entry === "string" && /^npm:(?:@[^/]+\/)?pi-subagents(?:@|$)/.test(entry))) {
+  throw new Error("a competing pi-subagents runner is configured");
+}
+if (settings.subagents) throw new Error("obsolete Nicobailon settings remain");
 if (!settings.packages.includes("npm:pi-warden@2.6.1")) throw new Error("pi-warden pin is missing");
 const expectedAgents = [
   "Explore",
@@ -77,14 +81,33 @@ const mainExtensions = settings.extensions ?? [];
 if (mainExtensions[0] !== expectedLiteLLMExtensions[0]) {
   throw new Error("main LiteLLM environment must load first");
 }
-const subagentExtensions = settings.subagents?.defaultExtensions ?? [];
-const providerIndex = subagentExtensions.indexOf("~/.pi/agent/npm/node_modules/pi-provider-litellm/src/index.ts");
-if (subagentExtensions.indexOf(expectedLiteLLMExtensions[0]) > providerIndex) {
-  throw new Error("subagent LiteLLM environment must load before the provider");
+for (const name of expectedAgents) {
+  const content = await readFile(join(root, "agents", `${name}.md`), "utf8");
+  const header = content.split("\n---", 2)[0];
+  if (!/^mode: subagent$/m.test(header)) throw new Error(`${name}: subagent mode missing`);
+  const model = name === "Explore" ? "litellm/us.anthropic.claude-haiku-5-5" : "litellm/us.openai.gpt-6.1-sol";
+  if (!header.includes(`model: ${model}\n`)) throw new Error(`${name}: exact role model changed`);
+  if (!settings.enabledModels.includes(model)) throw new Error(`${name}: role model is not enabled`);
+  if (!/^thinking: medium$/m.test(header)) throw new Error(`${name}: thinking level missing`);
+  const promptMode = name.startsWith("egm-") ? "replace-all" : "replace";
+  if (!header.includes(`systemPrompt: ${promptMode}`)) throw new Error(`${name}: prompt mode changed`);
+  if (content.includes("[pi-warden:") || content.includes("Full output: /tmp/pi-warden")) {
+    throw new Error(`${name}: corrupted recovery notice in prompt`);
+  }
+  if (name.startsWith("egm-") && content.length < 2500) throw new Error(`${name}: EGM prompt missing`);
+  if (/^tools:.*\bcodemode\b/m.test(header) && !header.includes('"mcp__*": deny')) {
+    throw new Error(`${name}: MCP exclusion missing`);
+  }
+  // These aliases share the read category and would deny ordinary file reads too.
+  if (/^  (?:list_mcp_resources|read_mcp_resource): deny$/m.test(header)) {
+    throw new Error(`${name}: resource alias blocks ordinary reads`);
+  }
+  if (/systemPromptMode:|inheritSkills:|allowNestedSubagents:|defaultContext:/m.test(header)) {
+    throw new Error(`${name}: obsolete Nicobailon fields remain`);
+  }
 }
-if (providerIndex < 0) throw new Error("subagent LiteLLM provider is missing");
-if (!subagentExtensions.includes(expectedLiteLLMExtensions[0])) {
-  throw new Error(`missing subagent extension: ${expectedLiteLLMExtensions[0]}`);
+if (!settings.packages.includes("npm:pi-provider-litellm@4.4.1")) {
+  throw new Error("ambient child LiteLLM provider is missing");
 }
 
 const serialized = JSON.stringify({ settings, mcp, litellm });
@@ -92,4 +115,4 @@ for (const secret of ["accessToken", "apiKey", "clientSecret", "bearerToken", "s
   if (serialized.includes(secret)) throw new Error(`credential marker found in config: ${secret}`);
 }
 
-console.log(`config checks passed: ${agents.length} agents, pinned EGM overlay, credential-free config`);
+console.log(`config checks passed: ${agents.length} Pi Open Agents roles, restored EGM prompts, pinned EGM overlay, credential-free config`);
