@@ -58,7 +58,6 @@
       ],
       "source": "~/.local/share/pi-extensions/rlm-kernel-v1"
     },
-    "~/.local/share/pi-extensions/agentics-skills-v1",
     {
       "extensions": [],
       "prompts": [],
