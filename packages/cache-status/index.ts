@@ -1,12 +1,9 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { summarize, tokens } from "./stats.mjs";
+import { summarize } from "./stats.mjs";
 
-// Status line below the editor with prompt-cache use: hit rate, last-call tokens, last/session cost.
-// Turns red when a Claude model makes two calls in a row with no cache activity.
+// Warning below the editor when consecutive Claude calls have no prompt-cache activity.
 
 const KEY = "cache";
-const usd = (n: number) => `$${n < 1 ? n.toFixed(3) : n.toFixed(2)}`;
-const pct = (n: number) => `${Math.round(n * 100)}%`;
 
 export default function (pi: ExtensionAPI) {
   const update = (ctx: ExtensionContext, latest?: any) => {
@@ -18,16 +15,9 @@ export default function (pi: ExtensionAPI) {
     if (latest?.role === "assistant" && msgs[msgs.length - 1]?.timestamp !== latest.timestamp) msgs.push(latest);
 
     const s = summarize(msgs);
-    if (!s) return ctx.ui.setWidget(KEY, undefined);
+    if (!s?.noCache) return ctx.ui.setWidget(KEY, undefined);
 
-    const t = ctx.ui.theme;
-    const text =
-      `cache ${pct(s.lastHit)} (session ${pct(s.sessionHit)}) | ${tokens(s.lastIn)} in / ${tokens(s.lastOut)} out` +
-      ` | last ${usd(s.lastCost)} | session ${usd(s.cost)}`;
-    const line = s.noCache ? t.fg("error", `NO CACHE | ${text}`) : t.fg("dim", text);
-    // Widget, not setStatus: Prime Agent's footer renders no extension statuses,
-    // and setFooter is a no-op in daemon mode. String-array widgets are forwarded.
-    ctx.ui.setWidget(KEY, [line], { placement: "belowEditor" });
+    ctx.ui.setWidget(KEY, [ctx.ui.theme.fg("error", "NO CACHE")], { placement: "belowEditor" });
   };
 
   pi.on("session_start", (_e, ctx) => update(ctx));
