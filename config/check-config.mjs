@@ -35,6 +35,12 @@ if (!localEgm.skills?.includes("skills/egm-review/SKILL.md")) {
 if (localEgm.skills.some((path) => path.includes("egm-brainstorm"))) {
   throw new Error("upstream egm-brainstorm must stay excluded");
 }
+// Apache-2.0 section 4: every EGM-derived file needs a change notice in third-party.md.
+const attribution = await readFile(join(root, "config/third-party.md"), "utf8");
+const derived = [...(await readdir(join(root, "agents"))).filter((name) => name.startsWith("egm-")).map((name) => `agents/${name}`), "skills/egm-brainstorm/SKILL.md"];
+for (const file of derived) {
+  if (!attribution.includes(`| \`${file}\` |`)) throw new Error(`${file} is missing from the EGM-derived files list in config/third-party.md`);
+}
 const localPackage = sources.find((entry) => typeof entry === "object" && entry.source === "~/.local/share/pi-extensions/pi-config-v1");
 // Package skill filters match manifest file paths; a bare "skills" directory matches nothing.
 // Extensions load by explicit path so new packages never load implicitly.
