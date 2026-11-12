@@ -109,7 +109,7 @@ async function waitForRetirement(exit, timeoutMs, remaining) {
 
 export class SidecarClient {
   constructor(options) {
-    this.options = { env: process.env, requestTimeoutMs: 10000, cancellationTimeoutMs: 15000, startupTimeoutMs: 120000, ...options };
+    this.options = { env: process.env, requestTimeoutMs: 1800000, cancellationTimeoutMs: 15000, startupTimeoutMs: 120000, ...options };
     this.pending = new Map();
     this.nextId = 1;
     this.queue = Promise.resolve();
