@@ -3,7 +3,7 @@ name: egm-codebase-details
 description: Pedantic technical quality auditor focused on codebase fidelity, observability, and operational debuggability.
 license: Apache-2.0
 mode: subagent
-tools: read, bash, grep, find, ls
+tools: read, grep, find, ls
 model: litellm/us.openai.gpt-6.1-sol
 thinking: medium
 systemPrompt: replace-all

@@ -92,6 +92,8 @@ for (const name of expectedAgents) {
     throw new Error(`${name}: corrupted recovery notice in prompt`);
   }
   if (name.startsWith("egm-") && content.length < 2500) throw new Error(`${name}: EGM prompt missing`);
+  // Goldfish reviewers are read-only by contract; shell access would let them change the workspace.
+  if (name.startsWith("egm-") && /^tools:.*\bbash\b/m.test(header)) throw new Error(`${name}: EGM role must not have bash`);
   if (/^tools:.*\bcodemode\b/m.test(header) && !header.includes('"mcp__*": deny')) {
     throw new Error(`${name}: MCP exclusion missing`);
   }

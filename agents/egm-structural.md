@@ -3,7 +3,7 @@ name: egm-structural
 description: Structural document validator focused on hierarchy, formatting, and template compliance.
 license: Apache-2.0
 mode: subagent
-tools: read, bash, grep, find, ls
+tools: read, grep, find, ls
 model: litellm/us.openai.gpt-6.1-sol
 thinking: medium
 systemPrompt: replace-all

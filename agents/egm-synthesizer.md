@@ -3,7 +3,7 @@ name: egm-synthesizer
 description: Intermediate EGM coordinator that dispatches isolated Goldfish reviewers and writes the synthesized artifact.
 license: Apache-2.0
 mode: subagent
-tools: read, bash, grep, find, ls, write, subagent
+tools: read, grep, find, ls, write, subagent
 model: litellm/us.openai.gpt-6.1-sol
 thinking: medium
 systemPrompt: replace-all
