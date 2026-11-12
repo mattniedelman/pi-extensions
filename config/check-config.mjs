@@ -9,8 +9,10 @@ const thirdParty = JSON.parse(await readFile(join(root, "config/third-party.json
 const agents = await readdir(join(root, "agents"));
 
 if (settings.skills) throw new Error("top-level deployed skill paths must not be configured");
-if (JSON.stringify(settings).includes("/home/") || JSON.stringify(settings).includes("/Users/")) {
-  throw new Error("machine-specific absolute path found in settings");
+const configJson = (await readdir(join(root, "config"))).filter((name) => name.endsWith(".json"));
+for (const name of configJson) {
+  const text = await readFile(join(root, "config", name), "utf8");
+  if (/\/(?:home|Users|root)\/|\b[A-Za-z]:\\\\/.test(text)) throw new Error(`machine-specific absolute path found in config/${name}`);
 }
 if (settings.litellm?.providers?.litellm?.baseUrl !== "https://tools.dev.imprivata.cloud/litellm-poc") {
   throw new Error("unexpected LiteLLM gateway configuration");
@@ -23,9 +25,6 @@ if (!sources.some((entry) => typeof entry === "object" && entry.source === "~/.l
 
 const localEgm = sources.find((entry) => typeof entry === "object" && entry.source?.includes("elephant-goldfish-model"));
 if (!localEgm) throw new Error("EGM package declaration is missing");
-if (localEgm.source !== "git:github.com/google/elephant-goldfish-model@b7d9e2706fb96314a0a3123684f53cedd97e7d79") {
-  throw new Error(`EGM revision is not pinned as expected: ${localEgm.source}`);
-}
 if (!localEgm.skills?.includes("skills/egm-draft/SKILL.md")) {
   throw new Error("upstream egm-draft is not exposed");
 }
@@ -57,7 +56,8 @@ if (JSON.stringify(localPackage?.skills) !== JSON.stringify(["skills/egm-brainst
 if (settings.packages.some((entry) => typeof entry === "string" && entry.includes("elephant-goldfish-model"))) {
   throw new Error("EGM is declared more than once");
 }
-if (!settings.packages.includes("npm:pi-open-agents@0.1.32")) throw new Error("pi-open-agents pin is missing");
+// Exact versions live in settings.json and third-party.json only; the inventory check below ties them together.
+if (!settings.packages.some((entry) => typeof entry === "string" && entry.startsWith("npm:pi-open-agents@"))) throw new Error("pi-open-agents is missing");
 if (settings.packages.some((entry) => typeof entry === "string" && /^npm:(?:@[^/]+\/)?pi-subagents(?:@|$)/.test(entry))) {
   throw new Error("a competing pi-subagents runner is configured");
 }
@@ -123,7 +123,7 @@ for (const name of expectedAgents) {
     throw new Error(`${name}: obsolete Nicobailon fields remain`);
   }
 }
-if (!settings.packages.includes("npm:pi-provider-litellm@4.4.1")) {
+if (!settings.packages.some((entry) => typeof entry === "string" && entry.startsWith("npm:pi-provider-litellm@"))) {
   throw new Error("ambient child LiteLLM provider is missing");
 }
 
@@ -133,6 +133,8 @@ const credentialPatterns = [
   /\bgh[pousr]_[A-Za-z0-9]{36,}\b/,
   /\bxox[abprs]-[A-Za-z0-9-]{10,}/,
   /"(?:apiKey|accessToken|clientSecret|bearerToken|password)"\s*:\s*"[^"$]/,
+  /"Authorization"\s*:\s*"(?!(?:Bearer\s+)?\$\{)[^"]+"/i,
+  /\bBearer\s+(?!\$\{)[A-Za-z0-9._~+\/=-]{16,}/,
 ];
 const scanned = [
   ...(await readdir(join(root, "config"))).map((name) => join("config", name)),
