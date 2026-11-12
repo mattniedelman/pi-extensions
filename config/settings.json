@@ -59,9 +59,7 @@
     },
     "~/.local/share/pi-extensions/agentics-skills-v1",
     {
-      "extensions": [
-        "packages/leader/index.ts"
-      ],
+      "extensions": [],
       "prompts": [],
       "skills": [
         "skills/egm-brainstorm/SKILL.md"

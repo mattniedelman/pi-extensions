@@ -37,6 +37,10 @@ if (localEgm.skills.some((path) => path.includes("egm-brainstorm"))) {
 }
 const localPackage = sources.find((entry) => typeof entry === "object" && entry.source === "~/.local/share/pi-extensions/pi-config-v1");
 // Package skill filters match manifest file paths; a bare "skills" directory matches nothing.
+// The repo manifest declares packages/*/index.ts; none of them load from the config package.
+if (JSON.stringify(localPackage?.extensions) !== "[]") {
+  throw new Error("config package must not load repository extensions");
+}
 if (JSON.stringify(localPackage?.skills) !== JSON.stringify(["skills/egm-brainstorm/SKILL.md"])) {
   throw new Error("local collaborative egm-brainstorm skill is not selected");
 }
