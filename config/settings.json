@@ -23,7 +23,6 @@
   ],
   "hideThinkingBlock": true,
   "httpIdleTimeoutMs": 1800000,
-  "lastChangelogVersion": "1.4.0",
   "litellm": {
     "budget": {
       "display": "tightest",
