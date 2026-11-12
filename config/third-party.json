@@ -1,5 +1,4 @@
 {
-  "$schema": "./third-party.schema.json",
   "packages": [
     {
       "name": "pi-web-access",
@@ -44,15 +43,15 @@
       "localChanges": []
     },
     {
-      "name": "pi-warden",
-      "source": "npm:pi-warden@2.6.1",
-      "purpose": "Main-session action protection",
-      "localChanges": []
-    },
-    {
       "name": "pi-advisor-flow",
       "source": "npm:pi-advisor-flow@0.14.4",
       "purpose": "Advisor workflow for the main session and subagents",
+      "localChanges": []
+    },
+    {
+      "name": "plannotator",
+      "source": "npm:@plannotator/pi-extension@0.28.60",
+      "purpose": "Plan review and annotation",
       "localChanges": []
     },
     {

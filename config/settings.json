@@ -1,8 +1,7 @@
 {
-  "defaultModel": "us.openai.gpt-5.6-luna",
+  "defaultModel": "us.anthropic.claude-haiku-5-5",
   "defaultProvider": "litellm",
   "defaultThinkingLevel": "high",
-  "httpIdleTimeoutMs": 1800000,
   "defaultTools": [
     "+codemode",
     "+grep",
@@ -11,19 +10,19 @@
   ],
   "enableInstallTelemetry": false,
   "enabledModels": [
+    "litellm/us.anthropic.claude-haiku-5-5",
     "litellm/us.anthropic.claude-opus-5-5",
     "litellm/us.anthropic.claude-sonnet-5-5",
     "litellm/us.openai.gpt-5.6-sol",
     "litellm/us.openai.gpt-5.6-luna",
     "litellm/us.openai.gpt-5.6-terra",
-    "litellm/us.anthropic.claude-haiku-5-5",
     "litellm/us.openai.gpt-6.1-sol"
   ],
   "extensions": [
-    "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-env.ts",
     "~/.hindsight/coding-agents/dist/pi.js"
   ],
   "hideThinkingBlock": true,
+  "httpIdleTimeoutMs": 1800000,
   "lastChangelogVersion": "1.4.0",
   "litellm": {
     "budget": {
@@ -33,6 +32,11 @@
     "mcp": {
       "enabled": true,
       "exposure": "codemode"
+    },
+    "providers": {
+      "litellm": {
+        "baseUrl": "https://tools.dev.imprivata.cloud/litellm-poc"
+      }
     },
     "skills": {
       "enabled": true
@@ -55,20 +59,18 @@
     },
     "~/.local/share/pi-extensions/agentics-skills-v1",
     {
-      "source": "~/.local/share/pi-extensions/pi-config-v1",
       "extensions": [
         "packages/leader/index.ts"
       ],
-      "skills": [
-        "skills"
-      ],
       "prompts": [],
+      "skills": [
+        "skills/egm-brainstorm/SKILL.md"
+      ],
+      "source": "~/.local/share/pi-extensions/pi-config-v1",
       "themes": []
     },
-    "npm:pi-warden@2.6.1",
     "npm:pi-advisor-flow@0.14.4",
     {
-      "source": "git:github.com/google/elephant-goldfish-model@b7d9e2706fb96314a0a3123684f53cedd97e7d79",
       "skills": [
         "skills/egm-draft/SKILL.md",
         "skills/egm-review/SKILL.md",
@@ -76,8 +78,10 @@
         "skills/egm-resolve/SKILL.md",
         "skills/egm-bootstrap/SKILL.md",
         "skills/egm-drift-report/SKILL.md"
-      ]
-    }
+      ],
+      "source": "git:github.com/google/elephant-goldfish-model@b7d9e2706fb96314a0a3123684f53cedd97e7d79"
+    },
+    "npm:@plannotator/pi-extension@0.28.60"
   ],
   "retry": {
     "enabled": false

@@ -1,21 +1,18 @@
 import { readFile, readdir } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = resolve(new URL("..", import.meta.url).pathname);
+const root = fileURLToPath(new URL("..", import.meta.url));
 const settings = JSON.parse(await readFile(join(root, "config/settings.json"), "utf8"));
 const mcp = JSON.parse(await readFile(join(root, "config/mcp.json"), "utf8"));
-const litellm = JSON.parse(await readFile(join(root, "config/litellm.json"), "utf8"));
+const thirdParty = JSON.parse(await readFile(join(root, "config/third-party.json"), "utf8"));
 const agents = await readdir(join(root, "agents"));
 
 if (settings.skills) throw new Error("top-level deployed skill paths must not be configured");
 if (JSON.stringify(settings).includes("/home/") || JSON.stringify(settings).includes("/Users/")) {
   throw new Error("machine-specific absolute path found in settings");
 }
-if (settings.litellm?.providers?.litellm?.baseUrl !== undefined) {
-  throw new Error("LiteLLM gateway must be sourced by the local environment extension");
-}
-if (litellm.gatewayRoot !== "https://tools.dev.imprivata.cloud/litellm-poc" ||
-    Object.keys(litellm).length !== 1) {
+if (settings.litellm?.providers?.litellm?.baseUrl !== "https://tools.dev.imprivata.cloud/litellm-poc") {
   throw new Error("unexpected LiteLLM gateway configuration");
 }
 
@@ -35,9 +32,13 @@ if (!localEgm.skills?.includes("skills/egm-draft/SKILL.md")) {
 if (!localEgm.skills?.includes("skills/egm-review/SKILL.md")) {
   throw new Error("upstream egm-review is not exposed");
 }
+if (localEgm.skills.some((path) => path.includes("egm-brainstorm"))) {
+  throw new Error("upstream egm-brainstorm must stay excluded");
+}
 const localPackage = sources.find((entry) => typeof entry === "object" && entry.source === "~/.local/share/pi-extensions/pi-config-v1");
-if (!localPackage?.skills?.includes("skills")) {
-  throw new Error("local package skill root is missing");
+// Package skill filters match manifest file paths; a bare "skills" directory matches nothing.
+if (JSON.stringify(localPackage?.skills) !== JSON.stringify(["skills/egm-brainstorm/SKILL.md"])) {
+  throw new Error("local collaborative egm-brainstorm skill is not selected");
 }
 if (settings.packages.some((entry) => typeof entry === "string" && entry.includes("elephant-goldfish-model"))) {
   throw new Error("EGM is declared more than once");
@@ -47,7 +48,11 @@ if (settings.packages.some((entry) => typeof entry === "string" && /^npm:(?:@[^/
   throw new Error("a competing pi-subagents runner is configured");
 }
 if (settings.subagents) throw new Error("obsolete Nicobailon settings remain");
-if (!settings.packages.includes("npm:pi-warden@2.6.1")) throw new Error("pi-warden pin is missing");
+const inventory = new Set(thirdParty.packages.map((entry) => entry.source));
+for (const entry of settings.packages.filter((item) => typeof item === "string" && item.startsWith("npm:"))) {
+  if (!/^npm:(?:@[^/]+\/)?[^@]+@\d[^@]*$/.test(entry)) throw new Error(`npm package is not pinned: ${entry}`);
+  if (!inventory.has(entry)) throw new Error(`npm package missing from third-party.json: ${entry}`);
+}
 const expectedAgents = [
   "ralph-design-review",
   "ralph-explore",
@@ -68,18 +73,6 @@ if (agents.length !== expectedAgents.length || expectedAgents.some((name) => !ag
   throw new Error(`expected ${expectedAgents.length} versioned agent roles (${expectedAgents.join(", ")}), found ${agents.length}`);
 }
 
-const localEnvironmentExtension = join(root, "extensions/litellm-env.ts");
-await readFile(localEnvironmentExtension, "utf8");
-if (localPackage.extensions?.includes("extensions/litellm-bedrock-compat.ts")) {
-  throw new Error("obsolete LiteLLM compatibility extension is still configured");
-}
-const expectedLiteLLMExtensions = [
-  "~/.local/share/pi-extensions/pi-config-v1/extensions/litellm-env.ts",
-];
-const mainExtensions = settings.extensions ?? [];
-if (mainExtensions[0] !== expectedLiteLLMExtensions[0]) {
-  throw new Error("main LiteLLM environment must load first");
-}
 for (const name of expectedAgents) {
   const content = await readFile(join(root, "agents", `${name}.md`), "utf8");
   const header = content.split("\n---", 2)[0];
@@ -109,9 +102,21 @@ if (!settings.packages.includes("npm:pi-provider-litellm@4.4.1")) {
   throw new Error("ambient child LiteLLM provider is missing");
 }
 
-const serialized = JSON.stringify({ settings, mcp, litellm });
-for (const secret of ["accessToken", "apiKey", "clientSecret", "bearerToken", "sk-"]) {
-  if (serialized.includes(secret)) throw new Error(`credential marker found in config: ${secret}`);
+const credentialPatterns = [
+  /\bsk-[A-Za-z0-9_-]{20,}/,
+  /\bAKIA[0-9A-Z]{16}\b/,
+  /\bgh[pousr]_[A-Za-z0-9]{36,}\b/,
+  /\bxox[abprs]-[A-Za-z0-9-]{10,}/,
+  /"(?:apiKey|accessToken|clientSecret|bearerToken|password)"\s*:\s*"[^"$]/,
+];
+const scanned = [
+  ...(await readdir(join(root, "config"))).map((name) => join("config", name)),
+  ...agents.map((name) => join("agents", name)),
+];
+for (const file of scanned) {
+  const text = await readFile(join(root, file), "utf8");
+  const hit = credentialPatterns.find((pattern) => pattern.test(text));
+  if (hit) throw new Error(`credential-like value in ${file}: ${hit}`);
 }
 
 console.log(`config checks passed: ${agents.length} Pi Open Agents roles, restored EGM prompts, pinned EGM overlay, credential-free config`);
