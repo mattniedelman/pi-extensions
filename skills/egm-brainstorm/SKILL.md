@@ -12,9 +12,6 @@ description: >-
 
 # EGM Brainstorm: Collaborative Elephant Ideation and Goldfish Review
 
-When running in Codex or ChatGPT Work, first read [Codex integration](../../docs/codex.md).
-In Claude Code or Cowork, read `${CLAUDE_PLUGIN_ROOT}/docs/claude.md` first.
-
 ## Overview
 
 This skill acts as the upstream conversational brainstorming engine for the
@@ -31,8 +28,9 @@ subagent with your harness's subagent tool (Antigravity: `invoke_subagent`; Clau
 frontmatter `name` (for example `egm-zoom-out`) is the subagent type to request
 where your harness registers named subagents. Otherwise spawn a general-purpose
 subagent and tell it to read that persona file first. Pass the prompt verbatim
-and wait for the report. If your harness cannot nest subagents,
-use direct dispatch instead of the synthesizer. See `docs/harnesses.md`.
+and wait for the report. In Pi, call `subagent({ agent: "egm-synthesizer", task: <prompt> })`;
+the synthesizer dispatches the Goldfish reviewers itself. If your harness cannot nest subagents,
+use direct dispatch instead of the synthesizer.
 If your harness has no subagent tool, stop and tell the user: a review in the same context is not a Goldfish review.
 
 ## Execution Constraints (CRITICAL)
@@ -43,14 +41,15 @@ If your harness has no subagent tool, stop and tell the user: a review in the sa
     `./concepts_brief.md` in the working directory or your harness's artifact
     directory, if it has one) using your file-writing tool and notify the user
     in the chat with a clean link to the file.
-2.  **Multi-Turn Open-Ended Clarification & Readiness Gate**: You **MUST** drill
-    down into the concept through open-ended plain-text questions across
-    multiple chat turns until the problem statement and boundaries are
-    thoroughly clear. You **MUST NOT** spawn subagents until the user explicitly
-    confirms readiness after reviewing the anchored working hypothesis. You are
-    **STRICTLY FORBIDDEN** from using structured question tools (`ask_question`)
-    or supplying pre-canned multiple-choice candidate answers during open-ended
-    questioning.
+2.  **Collaborative Clarification & Readiness Gate**: From the first turn, offer
+    labelled, unranked candidate interpretations and a provisional structure
+    (Step 1), then refine across multiple chat turns with one open-ended
+    plain-text question per turn. You **MUST NOT** spawn subagents until the
+    user explicitly confirms readiness after reviewing the anchored working
+    hypothesis. You are **STRICTLY FORBIDDEN** from using structured question
+    tools (`ask_question`) or turning a question into a multiple-choice list of
+    answers; candidate interpretations are proposals to react to, not answer
+    options.
 3.  **Parallel Goldfish Reviews**: You **MUST** evaluate the feature concept
     across specialized Goldfish lenses simultaneously to prevent sequential bias
     and maximize critique breadth.
@@ -89,15 +88,15 @@ If your harness has no subagent tool, stop and tell the user: a review in the sa
 
 ## The Goldfish Brainstorming Lenses
 
-| Lens / Persona          | Core Objective          | Key Questions Challenged |
-| :---------------------- | :---------------------- | :----------------------- |
-| **Contrarian / YAGNI** | Code & complexity minimization | *Why does this feature need to exist? Can an existing library, open-source dependency, API, or service solve 90% of this problem without writing new code?* |
-| **Cost, Quota & Token Economics** | Infrastructure & budget scaling | *What is the peak QPS, memory footprint, database query load, or LLM token budget? Will this hit quota ceilings at scale?* |
-| **UX & Developer Ergonomics** | Usability & cognitive overhead | *Is the API/CLI intuitive? Does it match ecosystem conventions? Are error messages actionable, or does it add developer friction?* |
-| **Migration & Backward Compatibility** | Rollout safety & version skew | *How do existing clients/data migrate? Does this break serialized schemas, protos, or persistent storage? How is rollback handled mid-migration?* |
-| **Observability & SRE Debuggability** | Telemetry & operational visibility | *Are key operations traceable via distributed tracing? Are telemetry metrics actionable? How will oncall engineers triage a production incident at 3 AM?* |
-| **Long-Term Tech Debt & Maintenance** | Future maintainability | *Does this introduce tightly coupled dependencies or brittle state machines that will be painful to maintain in 2 years?* |
-| **Inventive Catalyst** | Contradiction elimination & inventive transforms | *What fundamental trade-off is this design accepting as inevitable? How can we resolve this conflict using proven software transforms to achieve the Ideal Final Result without compromise?* |
+| Role | Focus |
+| :--- | :---- |
+| `egm-design` | Architecture, scalability, infrastructure economics, and unmitigated risks |
+| `egm-codebase-details` | Codebase fidelity, observability, and operational debuggability |
+| `egm-zoom-out` | Simplicity, minimalism, reuse, and long-term maintainability |
+| `egm-comprehension` | Clarity, undefined terms, workflow prerequisites, and cognitive friction |
+| `egm-implementation-readiness` | Actionable implementation plans, migration safety, and compatibility |
+| `egm-structural` | Hierarchy, formatting, and template compliance |
+| `egm-inventive-catalyst` | Genuine contradictions and explicit trade-offs |
 
 ## Execution Workflow
 
@@ -108,18 +107,12 @@ If your harness has no subagent tool, stop and tell the user: a review in the sa
 3.  **Progressive refinement**: Accept fragments, corrections, partial acceptance, and "none of these". Update only what changed, promote only explicitly confirmed items, keep assumptions visible, and ask exactly one focused question per turn. Early stress-testing should be light; reserve the full adversarial review for Goldfish.
 4.  **Readiness gate**: Present a two- or three-sentence hypothesis with the status of problem, beneficiary, current situation, success measure, constraints, non-goals, and open assumptions. Ask whether to continue refining or review with Goldfishes. Do not dispatch reviewers before explicit readiness.
 
-The following upstream rule is intentionally changed: candidate interpretations and provisional structure are allowed before extended clarification. All other workflow constraints remain in force unless this section says otherwise.
-
-3.  **Readiness Checkpoint Gate (Single-Select)**: The collaborative readiness gate is defined in Step 1 above. Present the anchored hypothesis, status list, and one question there. Do not dispatch subagents before the author explicitly chooses review.
-
-4.  **Proceed to Goldfish review** ONLY after the author explicitly chooses review. Do NOT spawn subagents before that gate confirms readiness.
-
 ### Step 2: Goldfish Review & Synthesis
 
 1.  **Delegate to Synthesizer Subagent**: Spawn the intermediate
     **`egm-synthesizer`** agent (or parallel Goldfish subagents across the 7
     specialized lenses if your harness cannot nest subagents):
-    *   Subagent: `egm-synthesizer` (`agents/synthesizer.md`)
+    *   Subagent: `egm-synthesizer`
     *   `Prompt`: >- Conduct multi-lens brainstorm for feature concept:
         `[AnchoredFeatureHypothesis]`. Mode: `BRAINSTORM`. Reviewers:
         `[egm-design, egm-codebase-details, egm-zoom-out, egm-comprehension,
@@ -129,11 +122,12 @@ The following upstream rule is intentionally changed: candidate interpretations 
     `egm-codebase-details`, `egm-zoom-out`, `egm-comprehension`,
     `egm-implementation-readiness`, `egm-structural`,
     `egm-inventive-catalyst`) with `Mode: BRAINSTORM`.
-3.  **Deduplication**: Collect the raw findings from the Goldfish reviewers,
-    deduplicate overlapping points, and format them into a cohesive analysis.
-4.  **Write/Update Artifact**: Format and write the synthesized brief to
-    `concepts_brief.md` in the working directory (or your harness's artifact
-    directory, if it has one) using your file-writing tool.
+3.  **Finish the Brief**: The synthesizer deduplicates the findings and writes
+    `concepts_brief.md`; its result gives the path. Read that file, then edit
+    it into the structure below using your file-writing tool. Add Author, Date,
+    Overview, Goals vs. Non-Goals, Alternatives Weighed, and Key Decisions from
+    the conversation, which the synthesizer never saw. Keep any reviewer marked
+    `not run` visible in Analysis.
 
 The `concepts_brief.md` artifact follows this structure:
 
@@ -209,17 +203,15 @@ these into Alternatives Considered and has no other source for them.]
             shared with the team for feedback before formal drafting. Remind the
             user that once feedback is gathered, a detailed design can be
             initiated by starting the `egm-draft` skill on
-            `docs/designs/<feature_name>.md` with the host's command form (for
-            example `/egm:egm-draft docs/designs/<feature_name>.md` in Claude
-            Code and agy CLI, or the skill picker in Codex).
+            `docs/designs/<feature_name>.md` with
+            `/skill:egm-draft docs/designs/<feature_name>.md`.
     *   **Option 1: `Proceed to egm-draft (Initialize formal design
         document)`**:
         *   Confirm that `concepts_brief.md` is saved in the working directory
             or artifact directory.
-        *   Instruct the user to start the `egm-draft` skill with the host's
-            command form (for example `/egm:egm-draft` in Claude Code and agy
-            CLI, or the skill picker in Codex), noting that it automatically
-            ingests `concepts_brief.md` as its Priority 1 intake source.
+        *   Instruct the user to start the `egm-draft` skill with
+            `/skill:egm-draft`, noting that it automatically ingests
+            `concepts_brief.md` as its Priority 1 intake source.
     *   **Option 2: `Continue refining concepts_brief.md in ideation mode`**:
         *   Return to Step 3 iteration loop to drill into further edge cases or
             update the brief based on user chat input.
