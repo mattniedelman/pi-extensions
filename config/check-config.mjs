@@ -62,10 +62,18 @@ if (settings.packages.some((entry) => typeof entry === "string" && /^npm:(?:@[^/
   throw new Error("a competing pi-subagents runner is configured");
 }
 if (settings.subagents) throw new Error("obsolete Nicobailon settings remain");
-const inventory = new Set(thirdParty.packages.map((entry) => entry.source));
-for (const entry of settings.packages.filter((item) => typeof item === "string" && item.startsWith("npm:"))) {
-  if (!/^npm:(?:@[^/]+\/)?[^@]+@\d[^@]*$/.test(entry)) throw new Error(`npm package is not pinned: ${entry}`);
-  if (!inventory.has(entry)) throw new Error(`npm package missing from third-party.json: ${entry}`);
+// Remote packages must be exactly pinned and match third-party.json in both directions.
+const exactPin = /^(?:npm:(?:@[^/@]+\/)?[^/@]+@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?|git:[^@]+@[0-9a-f]{40})$/;
+const inventory = new Set(thirdParty.packages.map((entry) => (entry.revision ? `${entry.source}@${entry.revision}` : entry.source)));
+const remote = new Set();
+for (const source of sources.map((entry) => (typeof entry === "string" ? entry : entry.source))) {
+  if (source.startsWith("~/")) continue;
+  if (!exactPin.test(source)) throw new Error(`package is not an exact npm version or git commit: ${source}`);
+  if (!inventory.has(source)) throw new Error(`package missing from third-party.json: ${source}`);
+  remote.add(source);
+}
+for (const source of inventory) {
+  if (!remote.has(source)) throw new Error(`third-party.json lists a package settings.json does not load: ${source}`);
 }
 const expectedAgents = [
   "ralph-design-review",
