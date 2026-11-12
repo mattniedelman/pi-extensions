@@ -69,6 +69,7 @@ const expectedAgents = [
   "egm-implementation-readiness",
   "egm-inventive-catalyst",
   "egm-structural",
+  "egm-style",
   "egm-synthesizer",
   "egm-zoom-out"
 ];

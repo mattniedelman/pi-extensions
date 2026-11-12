@@ -8,7 +8,7 @@ model: litellm/us.openai.gpt-6.1-sol
 thinking: medium
 systemPrompt: replace-all
 maxDepth: 2
-allowedAgents: egm-codebase-details, egm-comprehension, egm-design, egm-implementation-readiness, egm-inventive-catalyst, egm-structural, egm-zoom-out
+allowedAgents: egm-codebase-details, egm-comprehension, egm-design, egm-implementation-readiness, egm-inventive-catalyst, egm-structural, egm-style, egm-zoom-out
 ---
 
 # Core Mandates (Swarm Compiler & Output Synthesizer)
