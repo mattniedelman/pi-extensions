@@ -29,7 +29,6 @@ HOST_PACKAGES = {"@earendil-works/pi-ai", "@earendil-works/pi-coding-agent", "@e
 STATE_FILES = ("kernel.bin", "kernel.names.json", "kernel.names.tmp", "kernel.tmp", "kernel.corrupt")
 # Only this literal executable chain is supported, not arbitrary shell syntax.
 TEST_ARGV = tuple(tuple(program.split()) for program in (
-    "node packages/bedrock-sso/inject.mjs",
     "node packages/cache-status/stats.mjs",
     "node packages/beads-reminder/detect.mjs",
     "uv run --project packages/rlm/python --locked python packages/rlm/python/check.py",

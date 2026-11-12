@@ -52,8 +52,9 @@
     "npm:pi-blackhole@0.5.17",
     {
       "extensions": [
-        "packages/*/index.ts",
-        "!packages/bedrock-sso/index.ts"
+        "packages/rlm/index.ts",
+        "packages/cache-status/index.ts",
+        "packages/beads-reminder/index.ts"
       ],
       "source": "~/.local/share/pi-extensions/rlm-kernel-v1"
     },

@@ -171,7 +171,7 @@ repository and read/search it locally rather than walking the contents API.
 
 - Route every model call through the `litellm` provider with an exact `litellm/<model-id>`
   selector from `enabledModels` in `~/.pi/agent/settings.json`. Never select a direct cloud
-  provider or enable the Bedrock SSO extension; `us.anthropic.*` IDs are LiteLLM IDs.
+  provider; `us.anthropic.*` IDs are LiteLLM IDs.
 - When I name a model, use exactly that ID. Never substitute a provider, region, or alias. An
   invalid model is a launch failure, not permission to retry on another model. If ambiguous, ask.
 - Pi Open Agents owns delegation. Every role pins an exact LiteLLM model and thinking level;
