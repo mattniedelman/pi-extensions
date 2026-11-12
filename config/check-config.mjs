@@ -62,6 +62,8 @@ if (settings.packages.some((entry) => typeof entry === "string" && /^npm:(?:@[^/
   throw new Error("a competing pi-subagents runner is configured");
 }
 if (settings.subagents) throw new Error("obsolete Nicobailon settings remain");
+// pi-vigilant defers the first hostRetryBudget (3) retryable failures to Pi's own retry.
+if (settings.retry?.enabled === false) throw new Error("Pi retry must stay enabled; pi-vigilant relies on it for transient errors");
 // Remote packages must be exactly pinned and match third-party.json in both directions.
 const exactPin = /^(?:npm:(?:@[^/@]+\/)?[^/@]+@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?|git:[^@]+@[0-9a-f]{40})$/;
 const inventory = new Set(thirdParty.packages.map((entry) => (entry.revision ? `${entry.source}@${entry.revision}` : entry.source)));

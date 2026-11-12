@@ -76,8 +76,5 @@
     },
     "npm:@plannotator/pi-extension@0.28.60"
   ],
-  "retry": {
-    "enabled": false
-  },
   "theme": "dark"
 }
