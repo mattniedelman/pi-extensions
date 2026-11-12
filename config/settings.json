@@ -4,7 +4,10 @@
   "defaultThinkingLevel": "high",
   "httpIdleTimeoutMs": 1800000,
   "defaultTools": [
-    "+codemode"
+    "+codemode",
+    "+grep",
+    "+find",
+    "+ls"
   ],
   "enableInstallTelemetry": false,
   "enabledModels": [
