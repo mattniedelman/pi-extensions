@@ -8,5 +8,6 @@ This directory contains durable, credential-free Pi configuration. It is deploye
 - `third-party.json` is the machine-readable dependency inventory.
 - The LiteLLM gateway URL is `litellm.providers.litellm.baseUrl` in `settings.json`; credentials remain in Pi runtime state.
 - `third-party.md` records update and modification policy.
+- `settings.json` loads the repository's `rlm`, `cache-status`, and `beads-reminder` extensions from the deployed copy at `~/.local/share/pi-extensions/pi-config-v1`, so `packages/` deploys with this directory.
 
 Do not edit the deployed files directly. Change this repository, review the diff, run the checks, then apply the mise deployment and reload Pi.

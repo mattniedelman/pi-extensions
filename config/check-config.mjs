@@ -37,9 +37,13 @@ if (localEgm.skills.some((path) => path.includes("egm-brainstorm"))) {
 }
 const localPackage = sources.find((entry) => typeof entry === "object" && entry.source === "~/.local/share/pi-extensions/pi-config-v1");
 // Package skill filters match manifest file paths; a bare "skills" directory matches nothing.
-// The repo manifest declares packages/*/index.ts; none of them load from the config package.
-if (JSON.stringify(localPackage?.extensions) !== "[]") {
-  throw new Error("config package must not load repository extensions");
+// Extensions load by explicit path so new packages never load implicitly.
+const localExtensions = ["packages/rlm/index.ts", "packages/cache-status/index.ts", "packages/beads-reminder/index.ts"];
+if (JSON.stringify(localPackage?.extensions) !== JSON.stringify(localExtensions)) {
+  throw new Error(`config package must load exactly: ${localExtensions.join(", ")}`);
+}
+if (sources.some((entry) => (typeof entry === "string" ? entry : entry.source).includes("rlm-kernel-v1"))) {
+  throw new Error("rlm-kernel-v1 is retired; extensions load from the config package");
 }
 if (JSON.stringify(localPackage?.skills) !== JSON.stringify(["skills/egm-brainstorm/SKILL.md"])) {
   throw new Error("local collaborative egm-brainstorm skill is not selected");

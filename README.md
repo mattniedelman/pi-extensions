@@ -10,30 +10,14 @@ Extensions for [pi](https://github.com/earendil-works/pi).
 
 ## Install and remove
 
-Use a reviewed, ordinary local clone at a fixed commit, not a disposable development
-worktree. The selected durable v1 source is
-`~/.local/share/pi-extensions/rlm-kernel-v1`; preparation and isolated installation
-verification are separate rollout steps, not accomplished by this documentation.
-The extension is now named `rlm` at `packages/rlm`. The existing verified clone
-keeps its historical directory name and commit until an intentional update;
-this source rename does not migrate that clone or personal package settings.
-See the [RLM runtime and installation guide](packages/rlm/README.md)
-for current requirements, session-only state semantics, verification, and removal.
-
-Once that clone is prepared:
-
-```bash
-pi install "$HOME/.local/share/pi-extensions/rlm-kernel-v1"
-pi list
-# When you choose to uninstall:
-pi remove "$HOME/.local/share/pi-extensions/rlm-kernel-v1"
-```
-
-Pi loads all four extensions declared by the root `package.json`. These commands
-change personal package settings; they are instructions for an intentional install,
-not an instruction to migrate an existing development installation. Removal does
-not erase kernel state. This private package needs no npm publication, and direct
-`git:file://...` installation was rejected by pi 1.1.0.
+The packages deploy with the Pi configuration: `config/settings.json` loads
+`packages/rlm`, `packages/cache-status`, and `packages/beads-reminder` by explicit path
+from the deployed copy at `~/.local/share/pi-extensions/pi-config-v1`, and
+`config/check-config.mjs` rejects any other extension path. See
+[config/README.md](config/README.md) for deployment and the
+[RLM runtime and installation guide](packages/rlm/README.md) for runtime requirements,
+session-only state semantics, verification, and removal. To stop loading a package,
+remove its path from that `extensions` list. Removal does not erase kernel state.
 
 ## Support
 
