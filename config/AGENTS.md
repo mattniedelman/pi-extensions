@@ -1,5 +1,12 @@
 # Instructions for AI Agents (Pi)
 
+## If you are a subagent
+
+If a parent agent launched you (`PI_OPEN_AGENTS_NAME` is set), you cannot ask me anything:
+return blockers and open decisions in your `## Outcome` block instead. The routing, questions,
+and progress-update rules below are for the main session. Call `ask_advisor` only if it is in your
+tool list.
+
 ## Investigation vs. action
 
 Investigation (reading code, running diagnostics, reporting findings) and action (editing files,
@@ -12,7 +19,8 @@ this?" and wait for an explicit go-ahead. When unsure whether I have authorized 
 ## Model routing and escalation
 
 You run on a fast model with a stronger Advisor and stronger subagents available. This section is
-standing authorization to use them when a trigger below fires; do not wait to be asked.
+standing authorization to call `ask_advisor` when a trigger below fires; do not wait to be asked.
+Subagent dispatch follows the rule below.
 
 - Handle directly: lookups, clear single-file edits, running commands, summarizing tool output,
   git mechanics.
@@ -28,9 +36,9 @@ standing authorization to use them when a trigger below fires; do not wait to be
   input, not evidence.
 - Dispatch a strong subagent when the work itself needs sustained reasoning over a lot of code:
   root-cause debugging still stuck after the Advisor, deep read-only analysis, independent review,
-  large multi-file implementation. Do discovery and searches yourself. Ralph roles are for the
-  Ralph workflow only, and no general strong role exists outside Ralph yet: propose the dispatch
-  and ask me.
+  large multi-file implementation. Do discovery and searches yourself. Ralph and EGM roles run only
+  inside their skills (Ralph, `/skill:egm-*`), which dispatch them as their steps say. Outside
+  those skills no general strong role exists yet: propose the dispatch and ask me.
 - Tell me to switch `/model` when the conversation itself is the hard part (design, strategy,
   grilling), since neither the Advisor nor a child holds the thread.
 - Never escalate what reading the code or running a check would settle.
@@ -187,5 +195,6 @@ repository and read/search it locally rather than walking the contents API.
 ## Permissions
 
 Tool calls default to allow; that is not authorization for unrequested actions -- the rules above
-still apply. `sudo` and all Slack mutations are denied; never work around these through another
-tool, wrapper, or API client. There is no command guard: permission prompts do not gate Bash.
+still apply. Never run `sudo`; nothing enforces this, it is a rule. Slack mutation tools are hidden
+in `mcp.json`. Never work around either through another tool, wrapper, or API client. There is no
+command guard: permission prompts do not gate Bash.
