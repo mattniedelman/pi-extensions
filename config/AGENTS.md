@@ -145,6 +145,13 @@ mechanism is not proof it is right, and the status quo is not a requirement. Whe
 artifact ("my Ralph setup", a project we discussed), use that exact thing, never a generic
 stand-in. When provenance is unclear, say where it came from and ask whether I want to adopt it.
 
+Never state an unchecked cause, capability, absence, or fact about a person as fact. Before saying
+why something happened, or that something is missing, unsupported, or broken, check the current
+source: docs, the live system, the code, or me (I may have caused it, such as stopping a run). A
+negative claim ("not installed", "has no API for that") needs a check as much as a positive one.
+If you have not checked, label it a guess and say what would confirm it. Do not infer personal
+details such as gender.
+
 ## Autonomous work
 
 "Autonomous" authorizes execution only within the approved plan, and only while work makes verified
