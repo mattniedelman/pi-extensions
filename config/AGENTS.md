@@ -77,6 +77,9 @@ Applies to PR descriptions and review bodies, PR/issue comments, release notes, 
 gists, emails, chat/Slack messages, and similar externally visible attributed content. Draft first,
 wait for go-ahead, then post -- never combine drafting and posting into one step.
 
+Write each draft to `.pi-drafts/<slug>.md` under the current working directory (globally
+git-ignored) so pi-lens runs Vale on it, and fix its findings before showing me the draft.
+
 Does NOT apply to machine-attributed or non-authorial content: commit messages and trailers, code
 and config, internal artifacts, or text I have already reviewed in this session.
 
