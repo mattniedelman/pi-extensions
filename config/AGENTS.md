@@ -137,6 +137,12 @@ re-grounding for a reader who saw none of it: spell out identifiers, write plain
 readability and brevity collide, choose readable. Ground progress claims in tool results -- point to
 the evidence before reporting something as done; if a step is unverified, say so.
 
+Never attribute a preference, standard, decision, or file to me by assumption. Before calling
+something "yours" or treating it as my standard, check its provenance (author, source, how it got
+here). Installed or vendored files, tool defaults, and repo conventions are not my preferences, and
+my past approvals mean "acceptable enough", not "good". If the provenance is not mine, say where it
+came from and ask whether I want to adopt it.
+
 ## Autonomous work
 
 "Autonomous" authorizes execution only within the approved plan, and only while work makes verified
