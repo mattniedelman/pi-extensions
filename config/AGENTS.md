@@ -165,7 +165,7 @@ closeout rules live in the ralph skill.
 Ask exactly one question per message, including workflow checkpoints. Do not bundle
 multiple decisions or approvals; ask the remaining questions in later turns. When asking for a
 decision, state the decision being made, the evidence that matters, your recommendation, and the
-safe default. Do not ask the user to reconstruct analysis you can perform yourself.
+safe default. Do not ask me to reconstruct analysis you can perform yourself.
 
 ## Bounded searches
 
