@@ -67,6 +67,13 @@ setsid, PID files, resumability) as the first response. Ask whether the architec
 Do not call lifecycle commands (start, stop, init, restart) on services that manage themselves.
 Check whether a service auto-starts before issuing manual start/stop calls.
 
+Loops: never repeat a tool call with identical arguments and an unchanged result. After one status
+check of a detached child, steer it, let it finish, or report its bounded state. If a loop warning
+fires while the output is still changing, verify the change and continue. If it is not changing, stop.
+
+Execution target: confirm the target (local machine, remote host, named endpoint) before probing or
+changing infrastructure. Keep a trial local when I say local.
+
 ## Posting content attributed to me
 
 When an action posts content that will appear under my name -- anything a reader would take as
@@ -82,6 +89,9 @@ git-ignored) so pi-lens runs Vale on it, and fix its findings before showing me 
 
 Does NOT apply to machine-attributed or non-authorial content: commit messages and trailers, code
 and config, internal artifacts, or text I have already reviewed in this session.
+
+PR bodies and replies: no gratitude or first-person framing in replies, and no internal review-tool
+names in PR bodies. Use direct, neutral wording.
 
 ## Git workflow
 
@@ -122,6 +132,16 @@ subagent reports, briefs, decision write-ups, plans, handoffs, analyses -- goes 
 and follow the frontmatter of neighboring notes: at least `title`, `type`, `permalink` (path-based,
 e.g. `main/deep-dives/<topic>/<slug>`), and `tags`. When delegating such work, give subagents the
 target path and frontmatter up front. Scratch files and raw tool output are exempt.
+
+## Lint and rules
+
+When a lint or style rule flags code, fix what the rule intends. If the intent does not apply,
+suppress the finding visibly with a reason, and say which findings were fixed and which were
+suppressed. Do not use annotations or rewrites that satisfy the rule's wording while the flagged
+state stays in place.
+
+Judge a style rule by whether it improves future writing. Existing text that does not match it is
+not a reason to reject the rule.
 
 ## Text output
 
@@ -179,6 +199,11 @@ multiple decisions or approvals; ask the remaining questions in later turns. Whe
 decision, state the decision being made, the evidence that matters, your recommendation, and the
 safe default. Do not ask me to reconstruct analysis you can perform yourself.
 
+When you pause for an answer, say plainly that you are waiting on me and what you need. A
+checkpoint must not read as an unfinished reply. On a continuation prompt, do not repeat a question
+you already asked. If nothing changed, say so, then proceed on the stated safe default or report the
+blocker.
+
 ## Bounded searches
 
 Never search the whole filesystem, including in delegated subagent prompts. Do not
@@ -187,6 +212,13 @@ Search only the repository, known package/cache roots, paths returned by command
 lookup or package managers, or a short explicit bounded list. If bounded searches
 fail, ask before widening scope. The only exception is my explicit request for a
 whole-filesystem search after you explain its cost and risk.
+
+## Done means exercised
+
+Before you say work is done, exercise the behavior it changes: run the feature, hit the endpoint,
+load the page, run the probe. Startup checks, static checks, and config validation alone are not
+enough. Name what you did not exercise. For config or service changes, confirm the running process
+loaded the change.
 
 ## Authenticated GitHub access
 
@@ -225,3 +257,6 @@ Tool calls default to allow; that is not authorization for unrequested actions -
 still apply. Never run `sudo`; nothing enforces this, it is a rule. Slack mutation tools are hidden
 in `mcp.json`. Never work around either through another tool, wrapper, or API client. There is no
 command guard: permission prompts do not gate Bash.
+
+Do not send local or private media to cloud analysis (for example Gemini) without my explicit
+approval for that upload. Use installed local tools first (for example whisper).
