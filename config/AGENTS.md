@@ -87,11 +87,11 @@ wait for go-ahead, then post -- never combine drafting and posting into one step
 Write each draft to `.pi-drafts/<slug>.md` under the current working directory (globally
 git-ignored) so pi-lens runs Vale on it, and fix its findings before showing me the draft.
 
+In PR replies, use no gratitude and no first-person framing. In PR bodies, do not name internal
+review tools. Use direct, neutral wording.
+
 Does NOT apply to machine-attributed or non-authorial content: commit messages and trailers, code
 and config, internal artifacts, or text I have already reviewed in this session.
-
-PR bodies and replies: no gratitude or first-person framing in replies, and no internal review-tool
-names in PR bodies. Use direct, neutral wording.
 
 ## Git workflow
 
@@ -135,8 +135,8 @@ target path and frontmatter up front. Scratch files and raw tool output are exem
 
 ## Lint and rules
 
-When a lint or style rule flags code, fix what the rule intends. If the intent does not apply,
-suppress the finding visibly with a reason, and say which findings were fixed and which were
+When a lint or style rule flags code or prose, fix what the rule intends. If the intent does not
+apply, suppress the finding visibly with a reason, and say which findings were fixed and which were
 suppressed. Do not use annotations or rewrites that satisfy the rule's wording while the flagged
 state stays in place.
 
@@ -217,8 +217,7 @@ whole-filesystem search after you explain its cost and risk.
 
 Before you say work is done, exercise the behavior it changes: run the feature, hit the endpoint,
 load the page, run the probe. Startup checks, static checks, and config validation alone are not
-enough. Name what you did not exercise. For config or service changes, confirm the running process
-loaded the change.
+enough. Name what you did not exercise.
 
 ## Authenticated GitHub access
 
